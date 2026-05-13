@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Durable Reminder Agent Proposal</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #5d6978;
+      --line: #d9e2ec;
+      --panel: #ffffff;
+      --bg: #f6f8fb;
+      --blue: #2563eb;
+      --green: #0f8f5f;
+      --amber: #b7791f;
+      --red: #c2410c;
+      --violet: #6d28d9;
+      --shadow: 0 14px 40px rgba(23, 32, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      color: #fff;
+      background:
+        linear-gradient(rgba(10, 26, 47, 0.78), rgba(10, 26, 47, 0.72)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='760' viewBox='0 0 1400 760'%3E%3Crect width='1400' height='760' fill='%231b4a77'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M80 170h260v130H80zM450 120h260v130H450zM820 190h260v130H820zM1080 430h240v130h-240zM650 470h270v130H650zM250 520h260v130H250z'/%3E%3Cpath d='M340 235h110M710 185h110M950 320l160 110M650 535H510'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.18'%3E%3Ccircle cx='340' cy='235' r='8'/%3E%3Ccircle cx='450' cy='235' r='8'/%3E%3Ccircle cx='710' cy='185' r='8'/%3E%3Ccircle cx='820' cy='255' r='8'/%3E%3Ccircle cx='1080' cy='430' r='8'/%3E%3Ccircle cx='650' cy='535' r='8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      min-height: 560px;
+      display: grid;
+      align-items: center;
+    }
+
+    .hero {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 72px 0 88px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #b9d4ff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(2.8rem, 7vw, 6.2rem);
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 24px 0 0;
+      color: #e6eef8;
+      font-size: 1.24rem;
+    }
+
+    .hero-command {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 30px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 8px;
+      color: #f8fbff;
+      font: 0.96rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: -54px auto 80px;
+    }
+
+    section {
+      margin: 28px 0;
+      padding: 34px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.55rem;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .lead {
+      color: var(--muted);
+      max-width: 850px;
+      font-size: 1.06rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mini-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .mini-card p {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.blue { background: var(--blue); }
+    .tag.green { background: var(--green); }
+    .tag.amber { background: var(--amber); }
+    .tag.red { background: var(--red); }
+    .tag.violet { background: var(--violet); }
+
+    .flow {
+      overflow-x: auto;
+      padding: 14px 0 2px;
+    }
+
+    .flow svg {
+      display: block;
+      min-width: 920px;
+      width: 100%;
+      height: auto;
+    }
+
+    .swimlane {
+      display: grid;
+      grid-template-columns: 160px repeat(5, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: auto;
+      background: #fff;
+    }
+
+    .cell {
+      min-width: 150px;
+      min-height: 86px;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+
+    .cell:nth-child(6n) {
+      border-right: 0;
+    }
+
+    .lane {
+      color: #fff;
+      font-weight: 800;
+      background: #243447;
+    }
+
+    .phase {
+      color: var(--muted);
+      font-weight: 700;
+      background: #eef3f9;
+    }
+
+    .code {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 8px;
+      background: #111827;
+      color: #d1fae5;
+      font: 0.92rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .dot {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3f9;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .decision {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .yes {
+      border-left: 5px solid var(--green);
+    }
+
+    .no {
+      border-left: 5px solid var(--red);
+    }
+
+    footer {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto 60px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 780px) {
+      header {
+        min-height: 500px;
+      }
+
+      main {
+        width: min(100% - 24px, 1120px);
+        margin-top: -36px;
+      }
+
+      section {
+        padding: 22px;
+      }
+
+      .grid.cols-3,
+      .grid.cols-2,
+      .decision {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        width: min(100% - 24px, 1120px);
+        padding: 54px 0 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <p class="eyebrow">Proposal</p>
+      <h1>Durable Reminder Agent</h1>
+      <p>A small but useful Temporal + MCP + AI SDK demo: parse natural-language follow-ups, store reminders through a local MCP tool, sleep durably until due, wait for approval, then record the notification exactly once.</p>
+      <div class="hero-command">bun run client "remind me to follow up with Demo Contact in 30 seconds"</div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Why This Toy Works</h2>
+      <p class="lead">The app is intentionally small, but the failure modes are real. A normal script can parse a reminder and set a timer. It cannot safely sleep overnight, survive a worker crash, retry transient failures, pause for human approval, and avoid duplicate side effects without rebuilding a durability layer.</p>
+      <div class="grid cols-3">
+        <div class="mini-card">
+          <span class="tag blue">Temporal</span>
+          <h3>Durable sleep and recovery</h3>
+          <p>The workflow can wait until tomorrow morning and resume after process death without losing state.</p>
+        </div>
+        <div class="mini-card">
+          <span class="tag green">MCP</span>
+          <h3>Local tool boundary</h3>
+          <p>Reminder storage is exposed through tools instead of hidden app code, matching how agents use external capabilities.</p>
+        </div>
+        <div class="mini-card">
+          <span class="tag violet">AI SDK</span>
+          <h3>Bounded LLM task</h3>
+          <p>The model only parses human text into structured data. The workflow remains deterministic.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>User Experience</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>Input</h3>
+          <div class="code">bun run client "remind me to follow up with Demo Contact tomorrow at 9am"</div>
+        </div>
+        <div>
+          <h3>Output</h3>
+          <div class="code">Reminder created
+id: rem_123
+title: Follow up with Demo Contact
+due: 2026-05-13T09:00:00-06:00
+status: waiting_for_due_time
+
+Temporal UI:
+http://localhost:8233/namespaces/default/workflows/reminder-rem_123</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Workflow Flow</h2>
+      <p class="lead">Temporal owns orchestration. Activities own every non-deterministic or side-effecting operation. MCP tools own reminder persistence. Signals own human approval.</p>
+      <div class="flow" aria-label="Workflow flow diagram">
+        <svg viewBox="0 0 1120 360" role="img">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#5d6978"></path>
+            </marker>
+            <filter id="shadow" x="-10%" y="-20%" width="120%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#17202a" flood-opacity="0.14"></feDropShadow>
+            </filter>
+          </defs>
+
+          <rect x="20" y="42" width="170" height="82" rx="8" fill="#fff" stroke="#d9e2ec" filter="url(#shadow)"></rect>
+          <text x="105" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Client</text>
+          <text x="105" y="101" text-anchor="middle" font-size="13" fill="#5d6978">natural language</text>
+
+          <rect x="260" y="42" width="180" height="82" rx="8" fill="#eff6ff" stroke="#bfdbfe" filter="url(#shadow)"></rect>
+          <text x="350" y="75" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Parse Activity</text>
+          <text x="350" y="101" text-anchor="middle" font-size="13" fill="#5d6978">AI SDK or mock</text>
+
+          <rect x="510" y="42" width="180" height="82" rx="8" fill="#ecfdf5" stroke="#bbf7d0" filter="url(#shadow)"></rect>
+          <text x="600" y="75" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Create Reminder</text>
+          <text x="600" y="101" text-anchor="middle" font-size="13" fill="#5d6978">MCP tool</text>
+
+          <rect x="760" y="42" width="160" height="82" rx="8" fill="#fff7ed" stroke="#fed7aa" filter="url(#shadow)"></rect>
+          <text x="840" y="75" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Sleep Until Due</text>
+          <text x="840" y="101" text-anchor="middle" font-size="13" fill="#5d6978">durable timer</text>
+
+          <rect x="970" y="42" width="130" height="82" rx="8" fill="#faf5ff" stroke="#e9d5ff" filter="url(#shadow)"></rect>
+          <text x="1035" y="75" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Approval</text>
+          <text x="1035" y="101" text-anchor="middle" font-size="13" fill="#5d6978">signal</text>
+
+          <rect x="760" y="226" width="160" height="82" rx="8" fill="#ecfdf5" stroke="#bbf7d0" filter="url(#shadow)"></rect>
+          <text x="840" y="259" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Send Reminder</text>
+          <text x="840" y="285" text-anchor="middle" font-size="13" fill="#5d6978">MCP tool</text>
+
+          <rect x="510" y="226" width="180" height="82" rx="8" fill="#f8fafc" stroke="#d9e2ec" filter="url(#shadow)"></rect>
+          <text x="600" y="259" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a">Complete</text>
+          <text x="600" y="285" text-anchor="middle" font-size="13" fill="#5d6978">exactly once</text>
+
+          <line x1="190" y1="83" x2="252" y2="83" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></line>
+          <line x1="440" y1="83" x2="502" y2="83" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></line>
+          <line x1="690" y1="83" x2="752" y2="83" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></line>
+          <line x1="920" y1="83" x2="962" y2="83" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></line>
+          <path d="M1035 124 C1035 180 840 170 840 218" fill="none" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></path>
+          <line x1="760" y1="267" x2="698" y2="267" stroke="#5d6978" stroke-width="2" marker-end="url(#arrow)"></line>
+
+          <path d="M600 124 C600 165 600 186 600 218" fill="none" stroke="#0f8f5f" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"></path>
+          <text x="638" y="176" font-size="13" fill="#0f8f5f">event history records each step</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Temporal Timeline</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="dot">1</div>
+          <div><h3>Parse request</h3><p>The LLM parses messy text into `{ title, dueAt, contact, message }`. Mock mode returns deterministic output for CI and offline demos.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot">2</div>
+          <div><h3>Create reminder</h3><p>An MCP tool writes the reminder to local storage with an idempotency key based on the workflow ID.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot">3</div>
+          <div><h3>Durably wait</h3><p>The workflow sleeps until `dueAt`. This is the point where a script is weak and Temporal is strong.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot">4</div>
+          <div><h3>Wait for approval</h3><p>The workflow pauses for `approveReminder`. Approving sends; rejecting records the rejection and completes cleanly.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot">5</div>
+          <div><h3>Record notification</h3><p>The send Activity retries on transient failure. The MCP tool makes duplicate sends a no-op.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Responsibility Map</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Owns</th>
+            <th>Does Not Own</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag blue">Temporal Workflow</span></td>
+            <td>Ordering, durable sleep, waiting for signal, retry policy, completion state.</td>
+            <td>LLM calls, file writes, current clock reads, network calls.</td>
+          </tr>
+          <tr>
+            <td><span class="tag violet">AI SDK Activity</span></td>
+            <td>Natural-language parsing into a strict reminder schema.</td>
+            <td>Durability, waiting, idempotency, approval state.</td>
+          </tr>
+          <tr>
+            <td><span class="tag green">MCP Server</span></td>
+            <td>Local reminder tools: create, read, mark ready, mark sent, mark rejected.</td>
+            <td>Workflow orchestration or model prompting.</td>
+          </tr>
+          <tr>
+            <td><span class="tag amber">Client</span></td>
+            <td>Starts workflow, prints Temporal UI URL, sends approval signal in demo mode.</td>
+            <td>Business logic or side-effect deduplication.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>MCP Tool Contract</h2>
+      <div class="grid cols-2">
+        <div class="mini-card">
+          <h3>create-reminder</h3>
+          <div class="code">{
+  "idempotencyKey": "workflow-id",
+  "title": "Follow up with Demo Contact",
+  "dueAt": "2026-05-13T09:00:00-06:00",
+  "message": "Ask if Thursday still works"
+}</div>
+        </div>
+        <div class="mini-card">
+          <h3>send-reminder</h3>
+          <div class="code">{
+  "reminderId": "rem_123",
+  "channel": "console",
+  "approvedBy": "operator"
+}</div>
+        </div>
+      </div>
+      <p class="lead">The first implementation can store data in `data/reminders.json`. SQLite can come later if the demo grows.</p>
+    </section>
+
+    <section>
+      <h2>Happy Path vs Failure Paths</h2>
+      <div class="decision">
+        <div class="mini-card yes">
+          <h3>Happy path</h3>
+          <p>User enters reminder text. Workflow parses it, creates the reminder, sleeps until due, receives approval, records the notification, and completes.</p>
+        </div>
+        <div class="mini-card no">
+          <h3>Failure paths worth showing</h3>
+          <p>Worker dies during the sleep, MCP send fails once, approval rejects the reminder, or the LLM is unavailable and mock mode is used.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Implementation Plan</h2>
+      <div class="swimlane">
+        <div class="cell phase">Phase</div>
+        <div class="cell phase">1. Compile</div>
+        <div class="cell phase">2. Local Tools</div>
+        <div class="cell phase">3. Workflow</div>
+        <div class="cell phase">4. Demo</div>
+        <div class="cell phase">5. Polish</div>
+
+        <div class="cell lane">Work</div>
+        <div class="cell">Keep Bun/TypeScript entrypoints compiling and aligned with the reminder model.</div>
+        <div class="cell">Add MCP stdio server and JSON reminder storage.</div>
+        <div class="cell">Add parse, create, sleep, approve, send states.</div>
+        <div class="cell">Add `--in 30s`, mock mode, fail-once mode, and signal command.</div>
+        <div class="cell">README, screenshots, replay test, CI build check.</div>
+
+        <div class="cell lane">Acceptance</div>
+        <div class="cell">`bun run build` passes.</div>
+        <div class="cell">MCP tools can create and read reminders.</div>
+        <div class="cell">Workflow completes on approve and cleanly rejects on reject.</div>
+        <div class="cell">Worker restart does not lose due reminder or duplicate send.</div>
+        <div class="cell">Event History clearly shows timer, signal, activity retry.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recommended Scope</h2>
+      <p class="lead">Build the reminder agent as the main project and keep the scope focused on local reminder records, durable timers, approval, and idempotent send recording.</p>
+      <div class="grid cols-3">
+        <div class="mini-card">
+          <span class="tag green">In</span>
+          <h3>Local reminder storage</h3>
+          <p>JSON file with idempotent writes is enough for the first demo.</p>
+        </div>
+        <div class="mini-card">
+          <span class="tag green">In</span>
+          <h3>Console notification</h3>
+          <p>Recording a sent notification proves the side-effect boundary without external integrations.</p>
+        </div>
+        <div class="mini-card">
+          <span class="tag red">Out</span>
+          <h3>Calendar or SMS send</h3>
+          <p>External delivery creates auth and product complexity that distracts from Temporal.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Durable Reminder Agent proposal. Built to clarify the product shape before implementation.
+  </footer>
+</body>
+</html>
